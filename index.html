@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>FESTA JUNIGENA — Uma Invasão Junina</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Monoton&family=Bebas+Neue&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sunset-amber:#ff9a44;
+    --sunset-red:#d63b23;
+    --dusk-purple:#4a2b63;
+    --night-navy:#0a0c1f;
+    --uv-cyan:#3eebe0;
+    --uv-magenta:#ff3dbe;
+    --junino-yellow:#ffd23f;
+    --junino-green:#39d98a;
+    --paper:#fdf3e2;
+    --ink:#150c1f;
+  }
+
+  *{box-sizing:border-box;}
+
+  html,body{
+    margin:0;
+    padding:0;
+    min-height:100%;
+    background:linear-gradient(to top,
+      var(--sunset-amber) 0%,
+      var(--sunset-red) 22%,
+      var(--dusk-purple) 52%,
+      var(--night-navy) 80%,
+      #05050e 100%);
+    background-attachment:fixed;
+    color:var(--paper);
+    font-family:'Space Grotesk', sans-serif;
+    overflow-x:hidden;
+  }
+
+  #bg-canvas{
+    position:fixed;
+    inset:0;
+    width:100vw;
+    height:100vh;
+    z-index:0;
+    display:block;
+  }
+
+  a{color:inherit;}
+
+  /* ---------- Intro / tap-to-enter gate ---------- */
+  #gate{
+    position:fixed;
+    inset:0;
+    z-index:50;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:radial-gradient(ellipse at center, rgba(10,8,20,0.55) 0%, rgba(5,4,12,0.92) 75%);
+    transition:opacity 1s ease, visibility 1s ease;
+  }
+  #gate.hidden{
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+  }
+  #gate-inner{
+    text-align:center;
+    padding:0 24px;
+  }
+  .gate-eyebrow{
+    font-family:'Space Mono', monospace;
+    letter-spacing:0.35em;
+    font-size:0.7rem;
+    color:var(--uv-cyan);
+    margin-bottom:18px;
+    text-transform:uppercase;
+  }
+  #tap-btn{
+    font-family:'Bebas Neue', sans-serif;
+    letter-spacing:0.12em;
+    font-size:clamp(1.1rem, 3vw, 1.6rem);
+    padding:16px 38px;
+    background:transparent;
+    color:var(--paper);
+    border:2px solid var(--junino-yellow);
+    border-radius:999px;
+    cursor:pointer;
+    box-shadow:0 0 0px var(--junino-yellow);
+    transition:box-shadow .3s ease, transform .2s ease, background .3s ease;
+  }
+  #tap-btn:hover, #tap-btn:focus-visible{
+    box-shadow:0 0 28px var(--junino-yellow), 0 0 60px var(--uv-magenta);
+    transform:translateY(-2px);
+  }
+  #tap-btn:focus-visible{
+    outline:3px solid var(--uv-cyan);
+    outline-offset:4px;
+  }
+  .gate-sub{
+    font-family:'Space Mono', monospace;
+    font-size:0.75rem;
+    color:rgba(253,243,226,0.6);
+    margin-top:16px;
+  }
+
+  /* ---------- Content layer ---------- */
+  .content{
+    position:relative;
+    z-index:1;
+  }
+
+  section{
+    padding:120px 20px;
+    max-width:900px;
+    margin:0 auto;
+  }
+
+  /* Hero */
+  #hero{
+    min-height:100svh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:20px;
+  }
+  .wordmark{
+    width:min(90vw, 640px);
+    height:auto;
+    filter:drop-shadow(0 0 18px rgba(255,140,60,0.55)) drop-shadow(0 0 40px rgba(255,61,190,0.35));
+  }
+  .wordmark text{
+    font-family:'Monoton', cursive;
+  }
+  .tagline{
+    font-family:'Space Mono', monospace;
+    letter-spacing:0.25em;
+    text-transform:uppercase;
+    font-size:clamp(0.75rem, 2vw, 1rem);
+    color:var(--uv-cyan);
+    margin-top:6px;
+  }
+  .hero-scroll-hint{
+    margin-top:60px;
+    font-family:'Space Mono', monospace;
+    font-size:0.7rem;
+    letter-spacing:0.2em;
+    color:rgba(253,243,226,0.55);
+    animation:float 2.4s ease-in-out infinite;
+  }
+  @keyframes float{
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(8px);}
+  }
+
+  /* Ticket / transmission card */
+  .card{
+    background:rgba(10,8,22,0.62);
+    backdrop-filter:blur(10px);
+    border:1px dashed rgba(255,210,63,0.5);
+    border-radius:18px;
+    padding:36px clamp(20px,5vw,48px);
+  }
+
+  .eyebrow{
+    font-family:'Space Mono', monospace;
+    letter-spacing:0.3em;
+    text-transform:uppercase;
+    font-size:0.75rem;
+    color:var(--junino-yellow);
+    display:block;
+    margin-bottom:10px;
+  }
+
+  h2{
+    font-family:'Bebas Neue', sans-serif;
+    letter-spacing:0.04em;
+    font-size:clamp(1.8rem, 5vw, 2.8rem);
+    margin:0 0 24px 0;
+    color:var(--paper);
+  }
+
+  .ticket-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:22px;
+    font-family:'Space Mono', monospace;
+  }
+  .ticket-field label{
+    display:block;
+    font-size:0.65rem;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color:var(--uv-cyan);
+    margin-bottom:6px;
+  }
+  .ticket-field .value{
+    font-size:1.1rem;
+    color:var(--paper);
+  }
+  .placeholder{
+    color:var(--junino-yellow);
+    font-style:normal;
+  }
+
+  /* About */
+  #sobre p{
+    font-size:1.05rem;
+    line-height:1.7;
+    color:rgba(253,243,226,0.92);
+  }
+  #sobre p + p{margin-top:1.1em;}
+
+  /* Kit list */
+  .kit-list{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:16px;
+  }
+  .kit-list li{
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(255,255,255,0.1);
+    border-radius:12px;
+    padding:16px 18px;
+    font-size:0.95rem;
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+  }
+  .kit-list li::before{
+    content:"◈";
+    color:var(--uv-magenta);
+    flex-shrink:0;
+  }
+
+  /* Timeline */
+  .timeline{
+    display:flex;
+    flex-direction:column;
+    gap:0;
+    margin-top:10px;
+  }
+  .timeline-item{
+    display:grid;
+    grid-template-columns:110px 1fr;
+    gap:20px;
+    padding:20px 0;
+    border-bottom:1px solid rgba(255,255,255,0.12);
+  }
+  .timeline-item:last-child{border-bottom:none;}
+  .timeline-time{
+    font-family:'Space Mono', monospace;
+    color:var(--junino-yellow);
+    font-size:0.95rem;
+  }
+  .timeline-text strong{
+    display:block;
+    font-family:'Bebas Neue', sans-serif;
+    letter-spacing:0.03em;
+    font-size:1.2rem;
+    margin-bottom:4px;
+  }
+  .timeline-text span{
+    font-size:0.92rem;
+    color:rgba(253,243,226,0.8);
+  }
+
+  /* RSVP */
+  #rsvp{
+    text-align:center;
+  }
+  .rsvp-btn{
+    display:inline-block;
+    margin-top:10px;
+    font-family:'Bebas Neue', sans-serif;
+    letter-spacing:0.1em;
+    font-size:1.3rem;
+    padding:18px 44px;
+    background:linear-gradient(90deg, var(--uv-magenta), var(--sunset-amber));
+    color:var(--ink);
+    border-radius:999px;
+    text-decoration:none;
+    box-shadow:0 8px 30px rgba(255,61,190,0.35);
+    transition:transform .2s ease, box-shadow .2s ease;
+  }
+  .rsvp-btn:hover, .rsvp-btn:focus-visible{
+    transform:translateY(-3px);
+    box-shadow:0 12px 40px rgba(255,154,68,0.5);
+  }
+  .rsvp-btn:focus-visible{
+    outline:3px solid var(--uv-cyan);
+    outline-offset:4px;
+  }
+  .rsvp-note{
+    display:block;
+    margin-top:16px;
+    font-family:'Space Mono', monospace;
+    font-size:0.78rem;
+    color:rgba(253,243,226,0.65);
+  }
+
+  footer{
+    text-align:center;
+    padding:50px 20px 70px;
+    font-family:'Space Mono', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.15em;
+    color:rgba(253,243,226,0.45);
+  }
+
+  @media (max-width:600px){
+    section{padding:80px 18px;}
+    .timeline-item{grid-template-columns:80px 1fr;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .hero-scroll-hint{animation:none;}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+<div id="gate">
+  <div id="gate-inner">
+    <div class="gate-eyebrow">Sinal detectado nas coordenadas da chácara</div>
+    <button id="tap-btn">TOCAR PARA INICIAR CONTATO</button>
+    <div class="gate-sub">(ativa o giroscópio no celular — funciona melhor com fones/som ligado)</div>
+  </div>
+</div>
+
+<div class="content">
+
+  <section id="hero">
+    <svg class="wordmark" viewBox="0 0 640 240" role="img" aria-label="Festa Junigena">
+      <defs>
+        <path id="arc" d="M 30 210 Q 320 -30 610 210" fill="none"/>
+        <linearGradient id="wordGradient" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#ffd23f"/>
+          <stop offset="45%" stop-color="#ff9a44"/>
+          <stop offset="100%" stop-color="#ff3dbe"/>
+        </linearGradient>
+      </defs>
+      <text font-size="84" fill="url(#wordGradient)" letter-spacing="3">
+        <textPath href="#arc" startOffset="50%" text-anchor="middle">JUNIGENA</textPath>
+      </text>
+    </svg>
+    <div class="tagline">uma invasão junina · acampamento intergaláctico</div>
+    <div class="hero-scroll-hint">↓ role para receber a transmissão ↓</div>
+  </section>
+
+  <section id="info">
+    <div class="card">
+      <span class="eyebrow">Transmissão recebida</span>
+      <h2>Dados da invasão</h2>
+      <div class="ticket-grid">
+        <div class="ticket-field">
+          <label>Data</label>
+          <div class="value placeholder">[DATA A CONFIRMAR]</div>
+        </div>
+        <div class="ticket-field">
+          <label>Local</label>
+          <div class="value placeholder">[NOME DA CHÁCARA / ENDEREÇO]</div>
+        </div>
+        <div class="ticket-field">
+          <label>Entrada</label>
+          <div class="value placeholder">[R$ A CONFIRMAR]</div>
+        </div>
+        <div class="ticket-field">
+          <label>Duração</label>
+          <div class="value placeholder">[HORÁRIO DE INÍCIO] até a manhã seguinte</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sobre">
+    <span class="eyebrow">Sobre o evento</span>
+    <h2>Sobre a invasão</h2>
+    <p>Há muito tempo, quadrilhas dançam ao redor da fogueira sem saber que estão sendo observadas. Este ano, a observação vai virar contato: a <strong>Festa Junigena</strong> é uma festa junina que recebeu uma visita inesperada — luzes no céu, um disco pousando na roça e uma pista eletrônica surgindo onde antes só existia arraiá.</p>
+    <p>A ideia é simples: começamos com o clima tradicional de festa junina — comida boa, fogueira, roupa xadrez — e, conforme o sol se põe atrás da serra, a energia muda. O palco acende, o som cresce e o campo vira nave-mãe até o amanhecer.</p>
+    <p>[PLACEHOLDER — completar com detalhes específicos do line-up, atrações e qualquer informação extra sobre o espaço.]</p>
+    <p>Como é uma festa de <strong>acampamento</strong>, ninguém precisa ir embora quando a pista esfriar: durma no local, acorde com café da manhã e a serra à vista, e vá embora com calma no dia seguinte.</p>
+  </section>
+
+  <section id="kit">
+    <span class="eyebrow">O que levar</span>
+    <h2>Kit de sobrevivência</h2>
+    <ul class="kit-list">
+      <li>Barraca e saco de dormir (ou colchonete + cobertor)</li>
+      <li>Agasalho — a madrugada na chácara esfria bastante</li>
+      <li>Repelente e lanterna (ou lanterna de celular carregada)</li>
+      <li>Roupa junina para a tarde, roupa de pista para a noite</li>
+      <li>Prato, copo e talher próprios (reduz o lixo da festa)</li>
+      <li>Protetor solar, se for chegar mais cedo</li>
+      <li>Disposição para dançar até a nave decolar</li>
+      <li>[PLACEHOLDER — adicionar regras específicas do local, ex: proibido som próprio, horário de silêncio, etc.]</li>
+    </ul>
+  </section>
+
+  <section id="timeline">
+    <span class="eyebrow">Roteiro da noite</span>
+    <h2>Linha do tempo da invasão</h2>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-time">[TARDE]</div>
+        <div class="timeline-text">
+          <strong>Pouso e arraiá</strong>
+          <span>Chegada, montagem de barracas, comidas típicas e fogueira.</span>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-time">[NOITE]</div>
+        <div class="timeline-text">
+          <strong>Abertura do portal</strong>
+          <span>Palco acende, projeção liga e o set eletrônico começa.</span>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-time">[MADRUGADA]</div>
+        <div class="timeline-text">
+          <strong>Pista aberta</strong>
+          <span>Line-up completo tocando até o amanhecer.</span>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-time">[MANHÃ]</div>
+        <div class="timeline-text">
+          <strong>Retorno à Terra</strong>
+          <span>Café da manhã, desmontagem tranquila e volta pra casa.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="rsvp">
+    <span class="eyebrow">Confirmação</span>
+    <h2>Confirme sua abdução</h2>
+    <a class="rsvp-btn" href="#">[LINK DE PAGAMENTO / PIX / WHATSAPP]</a>
+    <span class="rsvp-note">Vagas limitadas — [PLACEHOLDER: detalhes sobre forma de pagamento e prazo]</span>
+  </section>
+
+  <footer>
+    FESTA JUNIGENA · [PLACEHOLDER: @instagram] · [PLACEHOLDER: contato]
+  </footer>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var canvas = document.getElementById('bg-canvas');
+  var renderer = new THREE.WebGLRenderer({canvas:canvas, antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(58, window.innerWidth/window.innerHeight, 0.1, 2000);
+  camera.position.set(0, 5.5, 16);
+  camera.lookAt(0, 6, -40);
+
+  scene.fog = new THREE.Fog(0x2a1638, 40, 150);
+
+  // ---------- Lights ----------
+  scene.add(new THREE.AmbientLight(0x8877aa, 0.55));
+  var moonLight = new THREE.DirectionalLight(0xfff2d9, 1.1);
+  moonLight.position.set(-30, 40, -60);
+  scene.add(moonLight);
+
+  // ========== GRID (ground + sky) ==========
+  function buildGrid(colorNear, colorFar, yPos, flip){
+    var group = new THREE.Group();
+    var half = 90;
+    var step = 4;
+    var positions = [];
+    var colors = [];
+    var cNear = new THREE.Color(colorNear);
+    var cFar = new THREE.Color(colorFar);
+
+    function pushLine(x1,z1,x2,z2){
+      var d1 = Math.min(1, Math.abs(z1)/120);
+      var d2 = Math.min(1, Math.abs(z2)/120);
+      var col1 = cNear.clone().lerp(cFar, d1);
+      var col2 = cNear.clone().lerp(cFar, d2);
+      positions.push(x1,0,z1, x2,0,z2);
+      colors.push(col1.r,col1.g,col1.b, col2.r,col2.g,col2.b);
+    }
+
+    // lines running along X (constant z)
+    for(var z = 0; z >= -120; z -= step){
+      pushLine(-half, z, half, z);
+    }
+    // lines running along Z (constant x)
+    for(var x = -half; x <= half; x += step){
+      pushLine(x, 0, x, -120);
+    }
+
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    var mat = new THREE.LineBasicMaterial({vertexColors:true, transparent:true, opacity:0.85});
+    var lines = new THREE.LineSegments(geo, mat);
+    group.add(lines);
+    group.position.y = yPos;
+    if(flip){ group.rotation.x = Math.PI; }
+    return group;
+  }
+
+  var groundGrid = buildGrid(0xffd23f, 0x7a2f6b, -0.2, false);
+  scene.add(groundGrid);
+
+  var skyGrid = buildGrid(0xff9a44, 0x1c1a3a, 34, true);
+  scene.add(skyGrid);
+
+  // ========== STARFIELD ==========
+  (function(){
+    var count = 900;
+    var positions = new Float32Array(count*3);
+    for(var i=0;i<count;i++){
+      var x = (Math.random()-0.5) * 220;
+      var y = 14 + Math.random()*70;
+      var z = -Math.random()*180;
+      positions[i*3] = x;
+      positions[i*3+1] = y;
+      positions[i*3+2] = z;
+    }
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions,3));
+    var mat = new THREE.PointsMaterial({color:0xfff6e0, size:0.6, transparent:true, opacity:0.85, sizeAttenuation:true});
+    var stars = new THREE.Points(geo, mat);
+    scene.add(stars);
+    window.__starsMat = mat;
+  })();
+
+  // ========== MOUNTAIN SILHOUETTE LAYERS ==========
+  function makeRidgeTexture(seed, roughness, baseFrac, color){
+    var w = 1024, h = 300;
+    var c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    var ctx = c.getContext('2d');
+    ctx.clearRect(0,0,w,h);
+    ctx.beginPath();
+    ctx.moveTo(0,h);
+    var pts = 48;
+    for(var i=0;i<=pts;i++){
+      var t = i/pts;
+      var x = t*w;
+      var n = Math.sin(t*6.1+seed)*0.5 + Math.sin(t*13.7+seed*2.3)*0.28 + Math.sin(t*2.3+seed*0.7)*0.4;
+      var y = h*baseFrac - n*roughness;
+      ctx.lineTo(x,y);
+    }
+    ctx.lineTo(w,h);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+
+    // tiny tree silhouette accent, bottom-left, only on the nearest layer
+    if(seed === 1){
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(40, h);
+      ctx.lineTo(55, h-70);
+      ctx.moveTo(55, h-40); ctx.lineTo(30, h-85);
+      ctx.moveTo(55, h-55); ctx.lineTo(85, h-95);
+      ctx.moveTo(55, h-70); ctx.lineTo(40, h-110);
+      ctx.stroke();
+    }
+    return new THREE.CanvasTexture(c);
+  }
+
+  var ridgeLayers = [
+    {seed:1, rough:26, base:0.62, color:'#140a22', z:-46, y:6, opacity:1},
+    {seed:2, rough:34, base:0.55, color:'#1e1030', z:-62, y:9, opacity:0.9},
+    {seed:3, rough:40, base:0.48, color:'#2c1440', z:-80, y:13, opacity:0.75}
+  ];
+  ridgeLayers.forEach(function(cfg){
+    var tex = makeRidgeTexture(cfg.seed, cfg.rough, cfg.base, cfg.color);
+    var geo = new THREE.PlaneGeometry(320, 60);
+    var mat = new THREE.MeshBasicMaterial({map:tex, transparent:true, opacity:cfg.opacity, depthWrite:false});
+    var mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(0, cfg.y, cfg.z);
+    scene.add(mesh);
+  });
+
+  // ========== MOON (waning quarter) ==========
+  function makeMoonTexture(){
+    var s = 512;
+    var c = document.createElement('canvas');
+    c.width = s; c.height = s;
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#d9d3c8';
+    ctx.fillRect(0,0,s,s);
+    for(var i=0;i<40;i++){
+      var r = 6 + Math.random()*26;
+      var x = Math.random()*s, y = Math.random()*s;
+      var grad = ctx.createRadialGradient(x,y,0,x,y,r);
+      grad.addColorStop(0,'rgba(140,130,120,0.5)');
+      grad.addColorStop(1,'rgba(140,130,120,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(x,y,r,0,Math.PI*2);
+      ctx.fill();
+    }
+    return new THREE.CanvasTexture(c);
+  }
+  var moon = new THREE.Mesh(
+    new THREE.SphereGeometry(7, 48, 48),
+    new THREE.MeshStandardMaterial({map:makeMoonTexture(), roughness:1, metalness:0})
+  );
+  moon.position.set(-34, 46, -130);
+  scene.add(moon);
+
+  // ========== SATURN ==========
+  function makeSaturnTexture(){
+    var w=256,h=256;
+    var c=document.createElement('canvas');
+    c.width=w;c.height=h;
+    var ctx=c.getContext('2d');
+    var grad = ctx.createLinearGradient(0,0,0,h);
+    grad.addColorStop(0,'#e8cf9c');
+    grad.addColorStop(0.4,'#d9b878');
+    grad.addColorStop(0.6,'#c9a468');
+    grad.addColorStop(1,'#b98f52');
+    ctx.fillStyle=grad;
+    ctx.fillRect(0,0,w,h);
+    return new THREE.CanvasTexture(c);
+  }
+  function makeRingTexture(){
+    var s = 512;
+    var c = document.createElement('canvas');
+    c.width = s; c.height = s;
+    var ctx = c.getContext('2d');
+    var grad = ctx.createRadialGradient(s/2,s/2,s*0.28,s/2,s/2,s*0.5);
+    grad.addColorStop(0,'rgba(230,205,150,0)');
+    grad.addColorStop(0.35,'rgba(230,205,150,0.85)');
+    grad.addColorStop(0.55,'rgba(200,175,120,0.4)');
+    grad.addColorStop(0.7,'rgba(230,205,150,0.9)');
+    grad.addColorStop(1,'rgba(230,205,150,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0,0,s,s);
+    return new THREE.CanvasTexture(c);
+  }
+
+  var saturnGroup = new THREE.Group();
+  var saturnBody = new THREE.Mesh(
+    new THREE.SphereGeometry(9, 48, 48),
+    new THREE.MeshStandardMaterial({map:makeSaturnTexture(), roughness:0.9})
+  );
+  saturnGroup.add(saturnBody);
+  var ring = new THREE.Mesh(
+    new THREE.RingGeometry(12, 20, 64),
+    new THREE.MeshBasicMaterial({map:makeRingTexture(), transparent:true, side:THREE.DoubleSide})
+  );
+  ring.rotation.x = Math.PI/2.4;
+  saturnGroup.add(ring);
+  saturnGroup.position.set(-14, 64, -160);
+  saturnGroup.rotation.z = 0.35;
+  scene.add(saturnGroup);
+
+  // ========== UFO ==========
+  var ufoGroup = new THREE.Group();
+
+  var hullPts = [];
+  hullPts.push(new THREE.Vector2(0.0, -1.0));
+  hullPts.push(new THREE.Vector2(2.2, -1.6));
+  hullPts.push(new THREE.Vector2(5.0, -0.6));
+  hullPts.push(new THREE.Vector2(6.2, 0.0));
+  hullPts.push(new THREE.Vector2(5.2, 0.7));
+  hullPts.push(new THREE.Vector2(2.6, 1.3));
+  hullPts.push(new THREE.Vector2(0.9, 1.6));
+  hullPts.push(new THREE.Vector2(0.0, 1.7));
+  var hullGeo = new THREE.LatheGeometry(hullPts, 40);
+  var hullMat = new THREE.MeshStandardMaterial({color:0x1a1c22, metalness:0.85, roughness:0.35});
+  var hull = new THREE.Mesh(hullGeo, hullMat);
+  ufoGroup.add(hull);
+
+  var dome = new THREE.Mesh(
+    new THREE.SphereGeometry(1.6, 24, 24, 0, Math.PI*2, 0, Math.PI/2),
+    new THREE.MeshStandardMaterial({color:0x2a2f3a, metalness:0.3, roughness:0.1, transparent:true, opacity:0.85})
+  );
+  dome.position.y = 1.6;
+  ufoGroup.add(dome);
+
+  var lightColors = [0x3eebe0, 0xff3dbe, 0xffb84d, 0xffffff, 0xffe94a];
+  var ringsCfg = [
+    {radius:5.7, count:34, y:-0.5},
+    {radius:4.0, count:22, y:0.1},
+    {radius:2.2, count:14, y:0.9}
+  ];
+  var colorIdx = 0;
+  var lightGeo = new THREE.SphereGeometry(0.14, 8, 8);
+  var lightsByColor = {};
+  lightColors.forEach(function(col){
+    lightsByColor[col] = new THREE.InstancedMesh(lightGeo, new THREE.MeshBasicMaterial({color:col}), 60);
+    lightsByColor[col].count = 0;
+    ufoGroup.add(lightsByColor[col]);
+  });
+  var dummy = new THREE.Object3D();
+  ringsCfg.forEach(function(ringCfg){
+    for(var i=0;i<ringCfg.count;i++){
+      var angle = (i/ringCfg.count) * Math.PI*2;
+      var col = lightColors[colorIdx % lightColors.length];
+      colorIdx++;
+      var mesh = lightsByColor[col];
+      var idx = mesh.count;
+      dummy.position.set(Math.cos(angle)*ringCfg.radius, ringCfg.y, Math.sin(angle)*ringCfg.radius);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(idx, dummy.matrix);
+      mesh.count = idx+1;
+    }
+  });
+  Object.keys(lightsByColor).forEach(function(k){
+    lightsByColor[k].instanceMatrix.needsUpdate = true;
+  });
+
+  // soft glow sprite behind the ufo
+  function makeGlowTexture(){
+    var s=256;
+    var c=document.createElement('canvas');
+    c.width=s;c.height=s;
+    var ctx=c.getContext('2d');
+    var grad=ctx.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);
+    grad.addColorStop(0,'rgba(255,240,220,0.55)');
+    grad.addColorStop(0.4,'rgba(255,180,220,0.25)');
+    grad.addColorStop(1,'rgba(255,180,220,0)');
+    ctx.fillStyle=grad;
+    ctx.fillRect(0,0,s,s);
+    return new THREE.CanvasTexture(c);
+  }
+  var glow = new THREE.Sprite(new THREE.SpriteMaterial({map:makeGlowTexture(), transparent:true, blending:THREE.AdditiveBlending, depthWrite:false}));
+  glow.scale.set(26,26,1);
+  ufoGroup.add(glow);
+
+  ufoGroup.scale.set(1.8,1.8,1.8);
+  ufoGroup.position.set(16, 20, -70);
+  ufoGroup.rotation.x = 0.05;
+  scene.add(ufoGroup);
+
+  // ========== Interaction: parallax (mouse) + gyroscope (mobile) ==========
+  var targetYaw = 0, targetPitch = 0;
+  var currentYaw = 0, currentPitch = 0;
+  var usingOrientation = false;
+
+  window.addEventListener('mousemove', function(e){
+    if(usingOrientation) return;
+    targetYaw = (e.clientX / window.innerWidth - 0.5) * 0.35;
+    targetPitch = (e.clientY / window.innerHeight - 0.5) * 0.2;
+  });
+
+  function onOrientation(e){
+    usingOrientation = true;
+    var gamma = e.gamma || 0; // left-right tilt
+    var beta = e.beta || 0;   // front-back tilt
+    targetYaw = THREE.MathUtils.clamp(gamma/45, -1, 1) * 0.35;
+    targetPitch = THREE.MathUtils.clamp((beta-45)/45, -1, 1) * 0.2;
+  }
+
+  var gate = document.getElementById('gate');
+  var tapBtn = document.getElementById('tap-btn');
+  tapBtn.addEventListener('click', function(){
+    if(typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function'){
+      DeviceOrientationEvent.requestPermission().then(function(state){
+        if(state === 'granted'){
+          window.addEventListener('deviceorientation', onOrientation);
+        }
+      }).catch(function(){});
+    } else if(window.DeviceOrientationEvent){
+      window.addEventListener('deviceorientation', onOrientation);
+    }
+    gate.classList.add('hidden');
+  });
+
+  // ========== Resize ==========
+  window.addEventListener('resize', function(){
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // ========== Animate ==========
+  var clock = new THREE.Clock();
+  var flightSpeed = reducedMotion ? 0 : 2.2;
+
+  function animate(){
+    requestAnimationFrame(animate);
+    var dt = clock.getDelta();
+    var t = clock.getElapsedTime();
+
+    // infinite flying grid effect
+    if(flightSpeed > 0){
+      groundGrid.position.z = (groundGrid.position.z + dt*flightSpeed) % 4;
+      skyGrid.position.z = groundGrid.position.z;
+    }
+
+    // idle sway if no user input at all
+    if(!usingOrientation){
+      // gentle idle drift blended with mouse target
+    }
+    currentYaw += (targetYaw - currentYaw) * 0.04;
+    currentPitch += (targetPitch - currentPitch) * 0.04;
+    camera.rotation.y = -currentYaw + Math.sin(t*0.05)*0.02;
+    camera.rotation.x = -currentPitch;
+
+    // ufo bob + spin
+    ufoGroup.position.y = 20 + Math.sin(t*0.6)*0.6;
+    ufoGroup.rotation.y += dt*0.15;
+
+    // saturn slow spin
+    saturnGroup.rotation.y += dt*0.05;
+    moon.rotation.y += dt*0.02;
+
+    // star twinkle (subtle global pulse)
+    if(window.__starsMat){
+      window.__starsMat.opacity = 0.75 + Math.sin(t*1.3)*0.1;
+    }
+
+    renderer.render(scene, camera);
+  }
+  animate();
+
+})();
+</script>
+
+</body>
+</html>
